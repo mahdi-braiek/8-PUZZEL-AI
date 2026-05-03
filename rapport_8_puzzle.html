@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rapport de Projet : Résolution du 8-Puzzle</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #8a2be2;
+            --secondary: #4a00e0;
+            --accent: #00e5ff;
+            --text: #e0e0e0;
+            --text-strong: #ffffff;
+            --bg-glass: rgba(15, 20, 35, 0.7);
+            --border-glass: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--text);
+            line-height: 1.7;
+            background-color: #0b0f19;
+            background-image: url('bg.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+
+        /* Hero Section */
+        header {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .hero-content {
+            background: rgba(10, 15, 30, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 4rem;
+            border-radius: 24px;
+            border: 1px solid var(--border-glass);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+            max-width: 900px;
+            animation: float 6s ease-in-out infinite;
+            z-index: 10;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 4rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            color: #b0c4de;
+            font-weight: 300;
+            letter-spacing: 2px;
+            margin-bottom: 2rem;
+        }
+
+        .pulse-btn {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            border-radius: 30px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(138, 43, 226, 0.5);
+            border: none;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pulse-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(0, 229, 255, 0.6);
+        }
+
+        /* Container & Sections */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+            position: relative;
+            z-index: 5;
+        }
+
+        section {
+            background: var(--bg-glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 20px;
+            border: 1px solid var(--border-glass);
+            padding: 3rem;
+            margin-bottom: 4rem;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at top right, rgba(138, 43, 226, 0.1), transparent 40%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            color: var(--text-strong);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-bottom: 2px solid rgba(255,255,255,0.1);
+            padding-bottom: 1rem;
+        }
+
+        h2 i {
+            color: var(--accent);
+        }
+
+        h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.8rem;
+            color: #b0c4de;
+            margin: 2rem 0 1rem;
+        }
+
+        p {
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+        }
+
+        ul, ol {
+            margin-left: 2rem;
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Grid Cards */
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4), 0 0 15px rgba(138, 43, 226, 0.3);
+            border-color: rgba(0, 229, 255, 0.3);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .card-icon {
+            font-size: 2.5rem;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        .card h4 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            color: #fff;
+            margin-bottom: 1rem;
+        }
+
+        /* Math formula display */
+        .formula {
+            background: rgba(0,0,0,0.4);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 4px solid var(--accent);
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.3rem;
+            text-align: center;
+            margin: 2rem 0;
+            color: #00e5ff;
+        }
+
+        /* Puzzle visualization */
+        .puzzle-demo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 4rem;
+            margin: 3rem 0;
+            flex-wrap: wrap;
+        }
+        
+        .puzzle-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 80px);
+            grid-gap: 5px;
+            background: #2a2a35;
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        }
+
+        .tile {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #4a00e0, #8a2be2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Outfit', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+            border-radius: 8px;
+            box-shadow: inset 0 2px 0 rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .tile.empty {
+            background: #1e1e26;
+            box-shadow: inset 0 5px 15px rgba(0,0,0,0.5);
+        }
+
+        .arrow {
+            font-size: 3rem;
+            color: var(--accent);
+            animation: slideRight 1.5s infinite;
+        }
+
+        @keyframes slideRight {
+            0% { transform: translateX(0); opacity: 0.2; }
+            50% { transform: translateX(10px); opacity: 1; }
+            100% { transform: translateX(0); opacity: 0.2; }
+        }
+
+        .advice-box {
+            background: linear-gradient(45deg, rgba(255, 82, 82, 0.1), rgba(105, 240, 174, 0.1));
+            border-left: 5px solid var(--accent);
+            padding: 1.5rem;
+            border-radius: 0 15px 15px 0;
+            margin: 2rem 0;
+        }
+
+        .advice-box h4 {
+            color: var(--text-strong);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .highlight-bfs { color: #ff5252; font-weight: bold; }
+        .highlight-ostar { color: #69f0ae; font-weight: bold; }
+
+        /* Cursor / Scroll tracker */
+        #progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            z-index: 100;
+            transition: width 0.1s ease;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 3rem;
+            background: rgba(0,0,0,0.8);
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="progress"></div>
+
+    <header>
+        <div class="hero-content">
+            <h1>Intelligence Artificielle <br>& Résolution de Puzzle</h1>
+            <p class="subtitle">Exploration Assistée par Heuristique (8-Puzzle)</p>
+            <p style="margin-bottom: 2rem; color: #a0a0b0;">Implémentation et Analyse Comparative : A* vs BFS</p>
+            <a href="#introduction" class="pulse-btn">Explorer le Projet</a>
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <!-- SECTION 1 -->
+        <section id="introduction">
+            <h2><i class="fa-solid fa-microchip"></i> 1. Présentation Générale</h2>
+            
+            <h3>1.1 Contexte</h3>
+            <p>Le <strong>8-puzzle</strong> est un problème classique et emblématique en Intelligence Artificielle. Il consiste à déplacer des tuiles numérotées sur une grille 3x3 pour atteindre une configuration cible (état final). Ce jeu d'apparence simple est en réalité un excellent modèle pour étudier l'exploration de l'espace d'états.</p>
+            <p>La complexité sous-jacente est vertigineuse : le nombre de combinaisons possibles est élevé, avec exactement <strong>181 440 états atteignables</strong> (9! / 2) à partir d'une configuration valide donnée.</p>
+
+            <h3>1.2 Objectif du Projet</h3>
+            <p>L'objectif central est de concevoir un agent intelligent capable de résoudre <strong>automatiquement</strong> le puzzle à partir de n'importe quelle configuration initiale valide. Le système doit remplir les missions suivantes :</p>
+            <ul>
+                <li><strong>Modélisation Mathématique :</strong> Représenter l'état de la grille et les mouvements autorisés (haut, bas, gauche, droite).</li>
+                <li><strong>Déploiement Stratégique :</strong> Implémenter deux stratégies de recherche bien distinctes : <em>BFS (Breadth-First Search)</em> et <em>A* (A-Star)</em>.</li>
+                <li><strong>Analyse de Performance :</strong> Comparer l'efficacité algorithmique de ces méthodes en termes de temps de calcul (CPU) et d'encombrement mémoire (nombre de nœuds explorés).</li>
+            </ul>
+        </section>
+
+        <!-- SECTION 2 -->
+        <section>
+            <h2><i class="fa-solid fa-graduation-cap"></i> 2. Objectifs Pédagogiques</h2>
+            <p>Ce projet permet d'approfondir et de mettre en pratique des concepts fondamentaux en informatique et algorithmique :</p>
+            <div class="grid-cards">
+                <div class="card">
+                    <i class="fa-solid fa-cubes card-icon"></i>
+                    <h4>Modélisation d'États</h4>
+                    <p>Représenter une configuration sous forme de matrice ou de vecteur unidimensionnel pour optimiser le traitement.</p>
+                </div>
+                <div class="card">
+                    <i class="fa-solid fa-network-wired card-icon"></i>
+                    <h4>Arbre de Recherche</h4>
+                    <p>Comprendre comment chaque mouvement génère récursivement de nouveaux nœuds parents-enfants.</p>
+                </div>
+                <div class="card">
+                    <i class="fa-solid fa-brain card-icon"></i>
+                    <h4>Heuristiques Avancées</h4>
+                    <p>Implémenter et justifier le choix de la distance de Manhattan par rapport à la contrainte de complexité.</p>
+                </div>
+                <div class="card">
+                    <i class="fa-solid fa-chart-line card-icon"></i>
+                    <h4>Complexité Algorithmique</h4>
+                    <p>Observer l'explosion combinatoire et apprécier l'intérêt capital d'une recherche guidée.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3 -->
+        <section>
+            <h2><i class="fa-solid fa-sitemap"></i> 3. Description du Système</h2>
+            
+            <h3>3.1 Représentation de l'Espace d'États</h3>
+            <ul>
+                <li><strong>État :</strong> Une grille 3x3 contenant les chiffres de 1 à 8 et une case vide (souvent notée 0).</li>
+                <li><strong>Opérateurs :</strong> Déplacement de la case vide dans un maximum de quatre directions (Haut, Bas, Gauche, Droite).</li>
+                <li><strong>État Initial :</strong> Grille mélangée de manière aléatoire (mais résoluble).</li>
+                <li><strong>État Final :</strong> Grille ordonnée parfaitement.</li>
+            </ul>
+
+            <div class="puzzle-demo">
+                <div class="puzzle-grid">
+                    <div class="tile">7</div><div class="tile">2</div><div class="tile">4</div>
+                    <div class="tile">5</div><div class="tile empty"></div><div class="tile">6</div>
+                    <div class="tile">8</div><div class="tile">3</div><div class="tile">1</div>
+                </div>
+                <i class="fa-solid fa-arrow-right arrow"></i>
+                <div class="puzzle-grid">
+                    <div class="tile">1</div><div class="tile">2</div><div class="tile">3</div>
+                    <div class="tile">4</div><div class="tile">5</div><div class="tile">6</div>
+                    <div class="tile">7</div><div class="tile">8</div><div class="tile empty"></div>
+                </div>
+            </div>
+
+            <h3>3.2 Module de Résolution (Stratégies)</h3>
+            <p>Le système injecte deux moteurs de résolution distincts :</p>
+            <div class="advice-box" style="background: rgba(255, 82, 82, 0.1); border-left-color: #ff5252;">
+                <h4><i class="fa-solid fa-water"></i> BFS (Breadth-First Search) : Recherche Aveugle</h4>
+                <p>Trouve toujours la solution avec le moins de mouvements possibles (garantit l'optimalité). Cependant, <strong class="highlight-bfs">il explore "en largeur", développant tous les nœuds de niveau N avant de passer à N+1</strong>. Cette approche est extrêmement gourmande en RAM et illustre parfaitement l'explosion combinatoire de l'arbre.</p>
+            </div>
+            
+            <div class="advice-box" style="background: rgba(105, 240, 174, 0.1); border-left-color: #69f0ae;">
+                <h4><i class="fa-solid fa-star" style="color: #69f0ae;"></i> A* (A-Star) : Recherche Heuristique</h4>
+                <p>Trouve la solution intelligemment et plus rapidement en utilisant une fonction d'évaluation : <code>f(n) = g(n) + h(n)</code>. <br>
+                <em>Où <code>g(n)</code> est le coût réel depuis l'état initial, et <code>h(n)</code> l'estimation heuristique du coût restant.</em></p>
+            </div>
+        </section>
+
+        <!-- SECTION 4 -->
+        <section>
+            <h2><i class="fa-solid fa-code"></i> 4. Fonctionnalités Cœurs du Système</h2>
+            
+            <h3>4.1 L'Heuristique par Excellence (Distance de Manhattan)</h3>
+            <p>Pour chaque tuile, l'algorithme calcule la distance orthogonale entre sa position actuelle (x<sub>1</sub>, y<sub>1</sub>) et sa position cible (x<sub>2</sub>, y<sub>2</sub>).</p>
+            
+            <div class="formula">
+                h(n) = Σ ( |x<sub>1</sub> - x<sub>2</sub>| + |y<sub>1</sub> - y<sub>2</sub>| )
+            </div>
+
+            <div class="advice-box" style="background: rgba(30,144,255,0.1); border-left-color: #1e90ff;">
+                <h4><i class="fa-solid fa-lightbulb"></i> Le conseil de l'Expert : Manhattan vs Hamming</h4>
+                <p>La distance de Manhattan est bien plus performante et discriminante que la distance de Hamming (qui se contente de compter bêtement les tuiles mal placées). Elle fournit une estimation fine de "l'effort" restant, et comme elle ne surestime jamais le nombre de mouvements réels nécessaires, elle est dite <strong>admissible</strong> (ce qui garantit mathématiquement que A* trouvera la solution optimale).</p>
+            </div>
+
+            <h3>4.2 Vérification Mathématique de Résolubilité</h3>
+            <p>Avant même de lancer la recherche, le système calcule le "nombre d'inversions" pour déterminer la parité de la grille. Si la configuration est algorithmiquement insolvable, le programme s'arrête immédiatement pour éviter des boucles infinies de calcul.</p>
+
+            <h3>4.3 Affichage de la Solution</h3>
+            <p>Le programme génère l'historique complet : la séquence chronologique exacte des mouvements (ex: <em>Haut → Gauche → Bas</em>) ainsi qu'une visualisation "step-by-step" de la grille jusqu'à son état final.</p>
+        </section>
+
+        <!-- SECTION 5 -->
+        <section>
+            <h2><i class="fa-solid fa-layer-group"></i> 5. Architecture Logiciel (Classes)</h2>
+            <div class="grid-cards">
+                <div class="card">
+                    <i class="fa-solid fa-chess-board card-icon" style="color: #ff9100;"></i>
+                    <h4>Board</h4>
+                    <p>Gestionnaire d'état. S'occupe de la matrice mémoire, localise instantanément la case vide et valide structurellement les mouvements possibles.</p>
+                </div>
+                <div class="card">
+                    <i class="fa-solid fa-circle-nodes card-icon" style="color: #ff9100;"></i>
+                    <h4>Node</h4>
+                    <p>Le bloc de base de l'arbre. Enregistre son parent (pour tracer le chemin retour), l'opérateur appliqué, et contient les coûts (g, h et f).</p>
+                </div>
+                <div class="card">
+                    <i class="fa-solid fa-bolt card-icon" style="color: #ff9100;"></i>
+                    <h4>Solver</h4>
+                    <p>Le cerveau. Englobe les implémentations des algorithmes (BFS, A*) et pilote la boucle d'exploration jusqu'à trouver l'état cible.</p>
+                </div>
+                <div class="card">
+                    <i class="fa-solid fa-chart-pie card-icon" style="color: #ff9100;"></i>
+                    <h4>Statistics</h4>
+                    <p>Le superviseur. Enregistre le temps CPU exact et monitore le nombre de nœuds stockés en mémoire pour créer les Benchmarks des rapports.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 6 & 7 -->
+        <section>
+            <h2><i class="fa-solid fa-server"></i> 6. Contraintes Techniques & Optimisations</h2>
+            <ul>
+                <li><strong>Gestion drastique des doublons :</strong> Utilisation d'une structure de type <code>Set</code> (Table de hachage O(1)) pour instancier la liste des "états visités" afin d'éviter radicalement les cycles.</li>
+                <li><strong>File de Priorité Hautes-Performances :</strong> Pour A*, implémentation d'une <code>Min-Priority Queue</code> basée strictement sur la valeur minimale de <code>f(n)</code>.</li>
+                <li><strong>Protection Mémoire :</strong> Optimisation fine du stockage des états pour éviter les erreurs de débordement (Stack Overflow) lors des recherches profondes du BFS.</li>
+            </ul>
+
+            <h2 style="margin-top: 4rem;"><i class="fa-solid fa-box-open"></i> 7. Livrables Attendus</h2>
+            <ul>
+                <li><strong><i class="fa-brands fa-github"></i> Code Source :</strong> L'application robuste de la résolution (en console ou avec interface graphique).</li>
+                <li><strong><i class="fa-solid fa-file-pdf"></i> Rapport Analytique :</strong> Comparaison chiffrée entre BFS et A* (ex: BFS explosant à 100 000 nœuds vs A* trouvant la solution en 50 nœuds).</li>
+                <li><strong><i class="fa-solid fa-desktop"></i> Démonstration Live :</strong> Résolution d'un puzzle complexe en une fraction de seconde pour valider l'efficience heuristique.</li>
+            </ul>
+        </section>
+
+        <!-- SECTION 8 -->
+        <section>
+            <h2><i class="fa-solid fa-rocket"></i> 8. Extensions Possibles (Bonus)</h2>
+            <div class="grid-cards">
+                <div class="card" style="border-color: rgba(255, 215, 0, 0.5);">
+                    <i class="fa-solid fa-scale-balanced card-icon" style="color: gold;"></i>
+                    <h4>Battle d'Heuristiques</h4>
+                    <p>Intégrer et bencher frontalement Manhattan contre le simple comptage des tuiles mal placées de Hamming (ou du conflit linéaire).</p>
+                </div>
+                <div class="card" style="border-color: rgba(255, 215, 0, 0.5);">
+                    <i class="fa-solid fa-expand card-icon" style="color: gold;"></i>
+                    <h4>Mode 15-Puzzle</h4>
+                    <p>Adapter le code pour une grille 4x4. L'espace de permutations devient astronomique et nécessite une optimisation chirurgicale de A*.</p>
+                </div>
+                <div class="card" style="border-color: rgba(255, 215, 0, 0.5);">
+                    <i class="fa-solid fa-palette card-icon" style="color: gold;"></i>
+                    <h4>Interface Graphique Haut de Gamme</h4>
+                    <p>Ajouter des boutons pour mélanger et résoudre avec une animation fluide des tuiles à l'écran.</p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <footer>
+        <p>&copy; 2026 - Rapport de Projet AI : 8-Puzzle Solver</p>
+        <p style="font-size: 0.9rem; color: #888; margin-top: 10px;">Conçu par Intelligence Artificielle et Heuristiques.</p>
+    </footer>
+
+    <!-- Animations de défilement (Scroll Reveal) -->
+    <script>
+        // Loader / Progress bar update
+        window.onscroll = function() {
+            var winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            var height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            var scrolled = (winScroll / height) * 100;
+            document.getElementById("progress").style.width = scrolled + "%";
+        };
+
+        // Intersection Observer pour les animations 'Wow'
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('section').forEach((section) => {
+            observer.observe(section);
+        });
+
+        // Small interaction on the puzzle demo
+        const tiles = document.querySelectorAll('.tile:not(.empty)');
+        tiles.forEach(tile => {
+            tile.addEventListener('mouseover', () => {
+                tile.style.transform = 'scale(1.1)';
+                tile.style.boxShadow = '0 5px 15px rgba(0, 229, 255, 0.5)';
+                tile.style.zIndex = '10';
+            });
+            tile.addEventListener('mouseout', () => {
+                tile.style.transform = 'scale(1)';
+                tile.style.boxShadow = 'inset 0 2px 0 rgba(255,255,255,0.2)';
+                tile.style.zIndex = '1';
+            });
+        });
+    </script>
+</body>
+</html>
