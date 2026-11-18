@@ -99,10 +99,6 @@ L'etat ci-dessus necessite un seul deplacement pour atteindre l'objectif :
 7 8 0
 ```
 
-## Licence
-
-Distribue sous licence [MIT](LICENSE).
-
 ## Auteur
 
 **mahdi-braiek**
