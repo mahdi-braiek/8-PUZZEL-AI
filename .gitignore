@@ -3,3 +3,6 @@ out/
 *.class
 *.exe
 desktop.ini
+*.log
+.vscode/
+.idea/

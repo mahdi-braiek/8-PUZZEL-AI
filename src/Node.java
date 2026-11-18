@@ -19,6 +19,8 @@ public class Node implements Comparable<Node> {
 
     @Override
     public int compareTo(Node other) {
-        return Integer.compare(this.f, other.f);
+        int byCost = Integer.compare(this.f, other.f);
+        if (byCost != 0) return byCost;
+        return Integer.compare(this.h, other.h);
     }
 }

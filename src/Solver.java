@@ -23,12 +23,12 @@ public class Solver {
         stats.start();
 
         PriorityQueue<Node> open = new PriorityQueue<>();
-        Map<Integer, Integer> bestG = new HashMap<>();
+        Map<Board, Integer> bestG = new HashMap<>();
 
         int h0 = heuristic == Heuristic.MANHATTAN ? initial.manhattan() : initial.hamming();
         Node startNode = new Node(initial, null, null, 0, h0);
         open.add(startNode);
-        bestG.put(Arrays.hashCode(initial.getTiles()), 0);
+        bestG.put(new Board(initial), 0);
 
         while (!open.isEmpty()) {
             stats.updateMemory(open.size());
@@ -41,16 +41,16 @@ public class Solver {
                 return new Result(path, stats, true);
             }
 
-            int currentHash = Arrays.hashCode(current.board.getTiles());
-            if (bestG.containsKey(currentHash) && bestG.get(currentHash) < current.g) {
+            Integer knownG = bestG.get(current.board);
+            if (knownG != null && knownG < current.g) {
                 continue;
             }
 
             for (Board neighbor : current.board.getNeighbors()) {
                 int newG = current.g + 1;
-                int neighborHash = Arrays.hashCode(neighbor.getTiles());
-                if (!bestG.containsKey(neighborHash) || bestG.get(neighborHash) > newG) {
-                    bestG.put(neighborHash, newG);
+                Integer neighborG = bestG.get(neighbor);
+                if (neighborG == null || neighborG > newG) {
+                    bestG.put(neighbor, newG);
                     int h = heuristic == Heuristic.MANHATTAN ? neighbor.manhattan() : neighbor.hamming();
                     String move = neighbor.getMoveFrom(current.board);
                     open.add(new Node(neighbor, current, move, newG, h));
@@ -66,11 +66,11 @@ public class Solver {
         stats.start();
 
         Queue<Node> queue = new LinkedList<>();
-        Set<Integer> visited = new HashSet<>();
+        Set<Board> visited = new HashSet<>();
 
         Node startNode = new Node(initial, null, null, 0, 0);
         queue.add(startNode);
-        visited.add(Arrays.hashCode(initial.getTiles()));
+        visited.add(new Board(initial));
 
         while (!queue.isEmpty()) {
             stats.updateMemory(queue.size());
@@ -84,9 +84,8 @@ public class Solver {
             }
 
             for (Board neighbor : current.board.getNeighbors()) {
-                int hash = Arrays.hashCode(neighbor.getTiles());
-                if (!visited.contains(hash)) {
-                    visited.add(hash);
+                if (!visited.contains(neighbor)) {
+                    visited.add(neighbor);
                     String move = neighbor.getMoveFrom(current.board);
                     queue.add(new Node(neighbor, current, move, current.g + 1, 0));
                 }

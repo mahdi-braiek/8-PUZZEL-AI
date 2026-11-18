@@ -11,6 +11,16 @@ public class Board {
     public static final int[] GOAL = {1, 2, 3, 4, 5, 6, 7, 8, 0};
 
     public Board(int[] tiles) {
+        if (tiles == null || tiles.length != SIZE * SIZE) {
+            throw new IllegalArgumentException("A puzzle must contain exactly 9 tiles.");
+        }
+        boolean[] seen = new boolean[SIZE * SIZE];
+        for (int tile : tiles) {
+            if (tile < 0 || tile >= seen.length || seen[tile]) {
+                throw new IllegalArgumentException("Tiles must contain each value from 0 to 8 exactly once.");
+            }
+            seen[tile] = true;
+        }
         this.tiles = Arrays.copyOf(tiles, tiles.length);
     }
 
